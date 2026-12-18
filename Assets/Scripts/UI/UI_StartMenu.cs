@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
+/// <summary>管理主线和独立挑战的标题入口，转场期间只接受一次选择。</summary>
 public class UI_StartMenu : MonoBehaviour
 {
     [SerializeField] private string sceneName;
@@ -12,6 +13,7 @@ public class UI_StartMenu : MonoBehaviour
     [SerializeField] private TextMeshProUGUI continueText;
     [SerializeField] private ScreenFader screenFader;
     [SerializeField] private GameObject settingUI;
+    private bool _loading;
     
 
     private void Start()
@@ -31,17 +33,30 @@ public class UI_StartMenu : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (_loading) return;
+        if (Input.GetKeyDown(KeyCode.E) && !settingUI.activeSelf)
+            EnterEmberfall();
+        else if (Input.GetKeyDown(KeyCode.Escape))
             settingUI.SetActive(!settingUI.activeSelf);
     }
 
+    /// <summary>进入或继续独立的云桥试炼，不影响主线装备和存档灯。</summary>
+    public void EnterEmberfall()
+    {
+        if (_loading) return;
+        SaveManager.EmberTrial = true;
+        StartCoroutine(TransitionScene(sceneName));
+    }
+
+    /// <summary>读取主线最近的营灯。</summary>
     public void ContinueGame()
     {
-        StartCoroutine(TransitionScene(sceneName));
+        if (!_loading) StartCoroutine(TransitionScene(sceneName));
     }
 
     public void NewGame()
     {
+        if (_loading) return;
         SaveManager.instance.DeleteSaveDate();
         StartCoroutine(TransitionScene(sceneName));
     }
@@ -69,6 +84,7 @@ public class UI_StartMenu : MonoBehaviour
 
     private IEnumerator TransitionScene(string _sceneName)
     {
+        _loading = true;
         yield return screenFader.FadeIn();
         yield return StartCoroutine(SceneLoadManager.instance.LoadGameSceneAsync(_sceneName));
     }

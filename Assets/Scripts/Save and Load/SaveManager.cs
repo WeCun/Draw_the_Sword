@@ -8,6 +8,8 @@ using UnityEngine;
 public class SaveManager : MonoBehaviour
 {
     public static SaveManager instance;
+    // 标题直达使用独立存档，死亡重载和下一轮夜猎都沿用所选槽位。
+    public static bool EmberTrial { get; set; }
 
     [SerializeField] private string fileName;
     [SerializeField] private bool encryptData;
@@ -24,7 +26,9 @@ public class SaveManager : MonoBehaviour
             instance = this;
         
         saveManagers = FindAllSaveManagers();
-        dataHandler = new FileDataHandler(Application.persistentDataPath, fileName, encryptData);
+        if (gameObject.scene.name == "StartScene") EmberTrial = false;
+        string slot = EmberTrial ? "ember-" + fileName : fileName;
+        dataHandler = new FileDataHandler(Application.persistentDataPath, slot, encryptData);
     }
 
     private void Start()
@@ -34,7 +38,7 @@ public class SaveManager : MonoBehaviour
 
     private void NewGame()
     {
-        gameData = new GameData();
+        gameData = new GameData { emberfall = EmberTrial };
     }
 
     private void LoadGame()

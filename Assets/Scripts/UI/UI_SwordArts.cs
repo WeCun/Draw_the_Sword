@@ -52,7 +52,9 @@ public class UI_SwordArts : MonoBehaviour
         ranks.text = $"<color=#FFAB75>EMBER {arts.Rank(0)}</color>    <color=#87F1DD>GALE {arts.Rank(1)}</color>    <color=#A4BFFF>TIDE {arts.Rank(2)}</color>";
         selection.SetActive(choosing);
         if (!choosing) return;
-        lesson.text = $"L A N T E R N     /     0{arts.Lessons + 1}";
+        lesson.text = PlayerManager.instance.chapter.Emberfall
+            ? $"E M B E R F A L L     /     {arts.Lessons + 1}   of   3"
+            : $"L A N T E R N     /     0{arts.Lessons + 1}";
         for (int i = 0; i < choices.Length; i++)
             choices[i].text = $"[ {i + 1} ]     RANK   {arts.Rank(i) + 1}";
     }

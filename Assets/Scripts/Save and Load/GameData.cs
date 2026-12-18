@@ -14,6 +14,7 @@ public class GameData
     
     public int forestStage;
     public bool nightHunt;
+    public bool emberfall;
     public SwordArts swordArts;
     public SerializableDictionary<int, string> equipped;
 

@@ -16,16 +16,17 @@ public class ScreenFader : MonoBehaviour
 
     public IEnumerator FadeOut()
     {
-        //anim.SetTrigger("FadeOut");
+        // 直达第二章会暂停世界等待修习，遮罩仍需按真实时间退场。
 
         float elapsed = 0f;
         while (elapsed < fadeDuration)
         {
            float alpha = Mathf.Lerp(1f, 0f, elapsed / fadeDuration); 
            image.color = new Color(image.color.r, image.color.g, image.color.b, alpha);
-           elapsed += Time.deltaTime;
+           elapsed += Time.unscaledDeltaTime;
            yield return null;
         }
+        image.color = new Color(image.color.r, image.color.g, image.color.b, 0);
     }
     
     public IEnumerator FadeIn()

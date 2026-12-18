@@ -2,19 +2,23 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>显示林地区段、最近敌人、战斗预警和通关结算。</summary>
+/// <summary>显示章节区段、最近敌人、战斗预警和通关结算。</summary>
 public class UI_Forest : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI areaName;
     [SerializeField] private TextMeshProUGUI objective;
     [SerializeField] private TextMeshProUGUI hint;
     [SerializeField] private TextMeshProUGUI message;
+    [SerializeField] private RectTransform messageBackdrop;
     [SerializeField] private TextMeshProUGUI enemyName;
     [SerializeField] private Image health;
     [SerializeField] private GameObject targetPanel;
     [SerializeField] private GameObject victory;
     [SerializeField] private TextMeshProUGUI nextHunt;
     [SerializeField] private TextMeshProUGUI victoryTitle;
+    [SerializeField] private TextMeshProUGUI victoryChapter;
+    [SerializeField] private TextMeshProUGUI victoryStory;
+    [SerializeField] private TextMeshProUGUI onward;
     private int _count;
     private Enemy _target;
     private string _intent;
@@ -60,6 +64,8 @@ public class UI_Forest : MonoBehaviour
     public void Notify(string text)
     {
         message.text = text;
+        messageBackdrop.sizeDelta = new Vector2(message.preferredWidth + 48, messageBackdrop.sizeDelta.y);
+        messageBackdrop.gameObject.SetActive(true);
         CancelInvoke(nameof(ClearMessage));
         Invoke(nameof(ClearMessage), 2.4f);
     }
@@ -67,12 +73,21 @@ public class UI_Forest : MonoBehaviour
     private void ClearMessage()
     {
         message.text = "";
+        messageBackdrop.gameObject.SetActive(false);
     }
 
     /// <summary>显示完成界面，冻结世界直到返回标题。</summary>
-    public void ShowVictory(bool night)
+    public void ShowVictory(bool night, bool emberfall)
     {
-        victoryTitle.text = night ? "The night recedes" : "The forest awakens";
+        if (emberfall)
+        {
+            victoryChapter.text = "C H A P T E R   I I     /     E M B E R F A L L";
+            victoryTitle.text = night ? "Daybreak returns" : "The last ember";
+            victoryStory.text = "Sunwing bows. The sky lanterns guide the lost home.";
+            onward.gameObject.SetActive(false);
+        }
+        else
+            victoryTitle.text = night ? "The night recedes" : "The forest awakens";
         nextHunt.text = night ? "[ N ]    Start a daylight run" : "[ N ]    Enter the Night Hunt";
         gameObject.SetActive(false);
         victory.SetActive(true);

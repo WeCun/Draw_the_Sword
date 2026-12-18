@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>按守卫、路障和灯的位置推进森林关卡，只在清场并抵达灯下时保存进度。</summary>
+/// <summary>按守卫、路障和灯的位置推进两个章节，只在清场并抵达灯下时保存进度。</summary>
 public class ForestChapter : MonoBehaviour
 {
     /// <summary>每个区段的敌人、出口及教学提示在场景中配置。</summary>
@@ -17,6 +17,8 @@ public class ForestChapter : MonoBehaviour
     }
 
     [SerializeField] private Encounter[] encounters;
+    [SerializeField] private Encounter[] emberAreas;
+    [SerializeField] private Transform emberEntrance;
     [SerializeField] private UI_Forest hud;
     [SerializeField] private UI_SwordArts training;
     [SerializeField] private NightHunt nightHunt;
@@ -24,26 +26,38 @@ public class ForestChapter : MonoBehaviour
     [SerializeField] private float fallLimit;
     [SerializeField] private GameObject trophy;
     public int Stage { get; private set; }
-    public bool Complete => Stage == encounters.Length;
+    public bool Emberfall { get; private set; }
+    private Encounter[] Areas => Emberfall ? emberAreas : encounters;
+    public bool Complete => Stage == Areas.Length;
     public bool Night { get; private set; }
-    public bool Choosing => !Complete && _player.Arts.Lessons < Stage;
+    // 独立挑战补齐第一章三次修习。云桥上的灯只作存档，不继续叠加流派等级。
+    public bool Choosing => !Complete && _player.Arts.Lessons < (Emberfall ? encounters.Length - 1 : Stage);
     private Player _player;
 
     /// <summary>恢复已点亮的灯，清除已通过的敌群，未完成区段重新挑战。</summary>
-    public void Restore(int stage, bool night)
+    public void Restore(int stage, bool night, bool emberfall)
     {
         _player = PlayerManager.instance.player;
-        // 已通关的存档从最后一盏营灯重战首领，保留已收集的装备。
-        if (stage == encounters.Length) stage--;
-        Stage = stage;
+        Emberfall = emberfall;
         Night = night;
         nightHunt.gameObject.SetActive(night);
-        _player.transform.position = stage == 0 ? entrance.position : encounters[stage - 1].lantern.transform.position;
-        for (int i = 0; i < encounters.Length; i++)
+        emberEntrance.gameObject.SetActive(Emberfall);
+        if (Emberfall)
         {
-            Encounter area = encounters[i];
-            area.barrier.SetActive(i >= stage);
-            area.lantern.color = i < stage ? Color.white : Color.gray;
+            foreach (var area in encounters)
+                foreach (var guard in area.guards)
+                    guard.gameObject.SetActive(false);
+        }
+
+        // 已通关的存档从最后一盏营灯重战首领，保留已收集的装备。
+        Stage = stage == Areas.Length ? stage - 1 : stage;
+        Transform start = Emberfall ? emberEntrance : entrance;
+        _player.transform.position = Stage == 0 ? start.position : Areas[Stage - 1].lantern.transform.position;
+        for (int i = 0; i < Areas.Length; i++)
+        {
+            Encounter area = Areas[i];
+            area.barrier.SetActive(i >= Stage);
+            area.lantern.color = i < Stage ? Color.white : Color.gray;
             foreach (var guard in area.guards)
             {
                 // 只在读入新场景时加一次，敌人的 Start 会使用新上限初始化血量。
@@ -52,10 +66,10 @@ public class ForestChapter : MonoBehaviour
                     var stats = guard.GetComponent<EnemyStats>();
                     stats.maxHealth.AddModifier(stats.GetMaxHealth() / 2);
                 }
-                guard.gameObject.SetActive(i == stage);
+                guard.gameObject.SetActive(i == Stage);
             }
         }
-        hud.BeginArea(encounters[stage], night);
+        hud.BeginArea(Areas[Stage], night);
         training.Refresh(_player.Arts, Choosing);
         if (Choosing) Time.timeScale = 0;
     }
@@ -65,6 +79,15 @@ public class ForestChapter : MonoBehaviour
         if (Complete)
         {
             if (Input.GetKeyDown(KeyCode.N)) StartNextHunt();
+            else if (Input.GetKeyDown(KeyCode.E) && !Emberfall)
+            {
+                // 从森林进入云桥保留已学剑术与装备，重新从日落开始。
+                Stage = 0;
+                Emberfall = true;
+                Night = false;
+                SaveManager.instance.SaveGame();
+                SceneManager.LoadScene("MainScene");
+            }
             else if (Input.GetKeyDown(KeyCode.Return)) SceneManager.LoadScene("StartScene");
             return;
         }
@@ -78,7 +101,7 @@ public class ForestChapter : MonoBehaviour
         }
 
         // 目标提示优先指向最近的存活敌人，允许回头找漏掉的守卫。
-        Encounter area = encounters[Stage];
+        Encounter area = Areas[Stage];
         Vector2 position = _player.transform.position;
         Enemy nearest = null;
         int remaining = 0;
@@ -106,7 +129,7 @@ public class ForestChapter : MonoBehaviour
         {
             area.barrier.SetActive(false);
             area.lantern.color = Color.white;
-            if (Stage == encounters.Length - 1) trophy.SetActive(true);
+            if (!Emberfall && Stage == encounters.Length - 1) trophy.SetActive(true);
         }
         if (position.x >= area.lantern.transform.position.x - 0.6f)
             LightLantern();
@@ -119,15 +142,23 @@ public class ForestChapter : MonoBehaviour
         SaveManager.instance.SaveGame();
         if (Complete)
         {
-            hud.ShowVictory(Night);
+            hud.ShowVictory(Night, Emberfall);
             return;
         }
 
-        Encounter area = encounters[Stage];
+        Encounter area = Areas[Stage];
         foreach (var guard in area.guards) guard.gameObject.SetActive(true);
         hud.BeginArea(area, Night);
-        training.Refresh(_player.Arts, Choosing);
-        Time.timeScale = 0;
+        if (Choosing)
+        {
+            training.Refresh(_player.Arts, true);
+            Time.timeScale = 0;
+        }
+        else
+        {
+            _player.Feedback.LightLantern();
+            hud.Notify("LANTERN LIT    /    HP restored and progress saved");
+        }
     }
 
     /// <summary>选择当前灯的升级并立刻存档。重复读档不会再发放同一盏灯的奖励。</summary>
@@ -141,7 +172,8 @@ public class ForestChapter : MonoBehaviour
         if (Choosing) return;
 
         Time.timeScale = 1;
-        hud.Notify("LANTERN LIT    /    HP restored and training saved");
+        hud.Notify(Emberfall ? "ARTS READY    /    Slash incoming feathers to send them back" :
+            "LANTERN LIT    /    HP restored and training saved");
     }
 
     private void StartNextHunt()
