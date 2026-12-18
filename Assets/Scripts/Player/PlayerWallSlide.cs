@@ -33,9 +33,9 @@ public class PlayerWallSlide : PlayerState
             stateMachine.ChangeState(player.fallState);
         
         if(yInput < 0)
-            player.SetVelocity(0, rb.velocity.y);
+            player.SetVelocity(0, rb.linearVelocity.y);
         else
-            player.SetVelocity(0, rb.velocity.y * 0.7f);
+            player.SetVelocity(0, rb.linearVelocity.y * 0.7f);
         
         if(!player.WallDetected())
             stateMachine.ChangeState(player.fallState);

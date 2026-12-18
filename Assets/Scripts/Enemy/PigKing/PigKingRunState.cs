@@ -43,7 +43,7 @@ public class PigKingRunState : EnemyState
             runDir = -1;
             turnTimer = enemy.turnTime;
         }
-        enemy.SetVelocity(runDir * enemy.runSpeed, rb.velocity.y);
+        enemy.SetVelocity(runDir * enemy.runSpeed, rb.linearVelocity.y);
         
         if (enemy.PlayerDetected())
         {

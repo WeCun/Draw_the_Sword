@@ -29,7 +29,7 @@ public class PlayerMoveState : PlayerGroundState
         //解决方法
         if (stateMachine.currentState != this) return;
             
-        player.SetVelocity(xInput * player.moveSpeed, rb.velocity.y);
+        player.SetVelocity(xInput * player.moveSpeed, rb.linearVelocity.y);
         
         if(xInput == 0)
             stateMachine.ChangeState(player.idleState);

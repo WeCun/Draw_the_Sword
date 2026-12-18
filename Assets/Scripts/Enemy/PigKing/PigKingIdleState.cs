@@ -11,7 +11,7 @@ public class PigKingIdleState : PigKingGroundState
     public override void Start()
     {
         base.Start();
-        rb.velocity = new Vector2(0, 0);
+        rb.linearVelocity = new Vector2(0, 0);
         stateTimer = enemy.idleTime;
     }
 

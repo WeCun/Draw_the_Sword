@@ -15,11 +15,11 @@ public class PlayerJumpState : PlayerAirState
         //应该也不是这个原因，在这帧加个player.anim.SetFloat("yVelocity", rb.velocity.y);更新yVelocity就可以了
         base.Enter();
         
-        rb.velocity = new Vector2(rb.velocity.x, player.initialJumpForce);
+        rb.linearVelocity = new Vector2(rb.linearVelocity.x, player.initialJumpForce);
         jumpTimer = 0;
         isJumping = true;
         
-        player.anim.SetFloat("yVelocity", rb.velocity.y);
+        player.anim.SetFloat("yVelocity", rb.linearVelocity.y);
     }
 
     public override void Exit()
@@ -51,7 +51,7 @@ public class PlayerJumpState : PlayerAirState
             isJumping = false;
         }
 
-        if (rb.velocity.y < 0f)
+        if (rb.linearVelocity.y < 0f)
         {
             stateMachine.ChangeState(player.fallState);
         }

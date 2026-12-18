@@ -11,7 +11,7 @@ public class PlayerDoubleJump : PlayerAirState
     public override void Enter()
     {
         base.Enter();
-        rb.velocity = new Vector2(rb.velocity.x, player.doubleJumpForce);
+        rb.linearVelocity = new Vector2(rb.linearVelocity.x, player.doubleJumpForce);
     }
 
     public override void Exit()

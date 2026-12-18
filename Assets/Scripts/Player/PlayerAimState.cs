@@ -33,9 +33,9 @@ public class PlayerAimState : PlayerState
             stateMachine.ChangeState(player.idleState);
 
         if (xInput != 0)
-            player.SetVelocity(xInput * player.moveSpeed, rb.velocity.y);
+            player.SetVelocity(xInput * player.moveSpeed, rb.linearVelocity.y);
         else
-            player.SetVelocity(rb.velocity.x * 0.9f, rb.velocity.y);
+            player.SetVelocity(rb.linearVelocity.x * 0.9f, rb.linearVelocity.y);
         
         Vector2 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
         if(mousePos.x > player.transform.position.x && player.facingDir == -1)

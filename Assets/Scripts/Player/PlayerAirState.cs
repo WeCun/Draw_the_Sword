@@ -30,12 +30,12 @@ public class PlayerAirState : PlayerExtra
         
         if (xInput != 0)
         {
-            player.SetVelocity(xInput * player.moveSpeed, rb.velocity.y);
+            player.SetVelocity(xInput * player.moveSpeed, rb.linearVelocity.y);
         }
         else
         {
             //todo:为什么在tilemap原地跳跃的时候，水平方向会有速度的变化，只能被迫把速度改为0了
-            player.SetVelocity(0, rb.velocity.y);
+            player.SetVelocity(0, rb.linearVelocity.y);
         }
 
         if (player.WallDetected() && xInput != 0 && xInput == player.facingDir)

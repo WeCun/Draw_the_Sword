@@ -58,12 +58,12 @@ public class Entity : MonoBehaviour
         float knockbackTimer = 0;
         while (knockbackTimer < knockbackDuration)
         {
-            rb.velocity = new Vector2(knockbackPower.x * knockbackDir, knockbackPower.y);
+            rb.linearVelocity = new Vector2(knockbackPower.x * knockbackDir, knockbackPower.y);
             knockbackTimer += Time.deltaTime;
             yield return null;
         }
         
-        rb.velocity = Vector2.zero;
+        rb.linearVelocity = Vector2.zero;
     }
     
     #region Collision
@@ -81,12 +81,12 @@ public class Entity : MonoBehaviour
     #region Velocity & Flip
     public void SetZeroVelocity()
     {
-        rb.velocity = Vector2.zero;
+        rb.linearVelocity = Vector2.zero;
     }
     
     public void SetVelocity(float _x, float _y)
     {
-        rb.velocity = new Vector2(_x, _y);
+        rb.linearVelocity = new Vector2(_x, _y);
         if (_x > 0 && !facingRight)
         {
             Flip();

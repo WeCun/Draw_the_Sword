@@ -41,7 +41,7 @@ public class PlayerState
         //Input.GetAxis()得到的值会有一个平滑的过程
         xInput = Input.GetAxisRaw("Horizontal");
         yInput = Input.GetAxisRaw("Vertical");
-        player.anim.SetFloat("yVelocity", rb.velocity.y);
+        player.anim.SetFloat("yVelocity", rb.linearVelocity.y);
     }
 
     public virtual void AnimationFinish()

@@ -22,7 +22,7 @@ public class PigKingWalkState : PigKingGroundState
     {
         base.Update();
         
-        enemy.SetVelocity(enemy.walkSpeed * enemy.facingDir, enemy.rb.velocity.y);
+        enemy.SetVelocity(enemy.walkSpeed * enemy.facingDir, enemy.rb.linearVelocity.y);
         if(enemy.WallDetected() || !enemy.GroundDetected())
         {
             enemy.Flip();

@@ -20,7 +20,7 @@ public class KuNai_Skill_Controller : MonoBehaviour
     public void SetKuNai(float _kunaiGrivaty, Vector2 _finnalDir, int _damage, Vector2 _knockback, float _knockbackDuration)
     {
         rb.gravityScale = _kunaiGrivaty;      
-        rb.velocity = _finnalDir;
+        rb.linearVelocity = _finnalDir;
         damage = _damage;
         knockback = _knockback;
         knockbackDuration = _knockbackDuration;
@@ -28,7 +28,7 @@ public class KuNai_Skill_Controller : MonoBehaviour
 
     private void Update()
     {
-        transform.right = rb.velocity;
+        transform.right = rb.linearVelocity;
     }
 
     public void OnTriggerEnter2D(Collider2D collider)
