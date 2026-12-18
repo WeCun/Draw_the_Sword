@@ -28,6 +28,10 @@ public class Player : Entity
     public CombatFeedback Feedback { get; private set; }
     public float DashCooldown => dashCooldown * Arts.DashRecovery;
     public Vector2 Feet => groundCheck.position;
+    // 第九层的枝台只承接落脚，不能用作滑墙、挡住火羽或卡住苦无。
+    private const int BoughMask = 1 << 9;
+    private Collider2D _body;
+    private Collider2D _droppingThrough;
     
     [Header("Wall Jump")]
     public Vector2 wallJumpForce;
@@ -65,6 +69,7 @@ public class Player : Entity
     protected  override void Awake()
     {
         base.Awake();
+        _body = GetComponent<Collider2D>();
         Feedback = GetComponent<CombatFeedback>();
         stateMachine = new PlayerStateMachine();
         Thunder = new PlayerThunderState(this, stateMachine);
@@ -94,6 +99,17 @@ public class Player : Entity
     {
         base.Update();
         if (stats.IsDead || Time.timeScale == 0) return;
+        if (_droppingThrough != null)
+        {
+            // 接触面有物理间隙，下一帧可能还没执行物理步。用落地探针的余量判定是否已完全离开。
+            Bounds body = _body.bounds;
+            body.Expand(groundCheckSize.y * 2);
+            if (!body.Intersects(_droppingThrough.bounds))
+            {
+                Physics2D.IgnoreCollision(_body, _droppingThrough, false);
+                _droppingThrough = null;
+            }
+        }
         DashRemaining = Mathf.Max(0, DashRemaining - Time.deltaTime);
         // 落雷可以衔接普攻及冲刺，瞄准时保留原有的松键投掷操作。
         bool canAct = stateMachine.currentState != Thunder && stateMachine.currentState != aimState;
@@ -115,15 +131,28 @@ public class Player : Entity
     /// <summary>空中释放落雷时先寻找招式范围内的地表，跨越深沟时保留空中释放位置。</summary>
     public Vector2 ThunderOrigin()
     {
-        var ground = Physics2D.Raycast(Feet + Vector2.up * 0.15f, Vector2.down, 4.8f, whatIsGround);
+        var ground = Physics2D.Raycast(Feet + Vector2.up * 0.15f, Vector2.down, 4.8f, whatIsGround | BoughMask);
         return ground.collider != null ? ground.point : Feet;
     }
 
     public void AnimationTrigger() => stateMachine.currentState.AnimationFinish();
 
+    /// <summary>实体地面和枝台均可落脚，穿越中的枝台不恢复跳跃次数。</summary>
     public override bool GroundDetected()
     {
-        return Physics2D.OverlapBox(groundCheck.position, groundCheckSize, 0, whatIsGround) != null;
+        var floor = Physics2D.OverlapBox(Feet, groundCheckSize, 0, whatIsGround | BoughMask);
+        return floor != null && floor != _droppingThrough && (!floor.usedByEffector || Feet.y >= floor.bounds.max.y);
+    }
+
+    /// <summary>只放行脚下的单向枝台，下一层仍然能正常接住玩家。</summary>
+    internal bool TryDropThrough()
+    {
+        var branch = Physics2D.OverlapBox(Feet, groundCheckSize, 0, BoughMask);
+        if (branch == null) return false;
+        _droppingThrough = branch;
+        Physics2D.IgnoreCollision(_body, branch);
+        rb.linearVelocity = new Vector2(rb.linearVelocity.x, -5f);
+        return true;
     }
     
     public IEnumerator DeadCanvas()

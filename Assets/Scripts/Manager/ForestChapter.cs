@@ -122,7 +122,9 @@ public class ForestChapter : MonoBehaviour
             distance = next;
         }
 
-        hud.Track(nearest, remaining, position.x);
+        Vector2 lantern = area.lantern.transform.position;
+        Vector2 objective = remaining > 0 ? (Vector2)nearest.transform.position : lantern;
+        hud.Track(nearest, remaining, objective - position);
         if (Night) nightHunt.Tick(nearest, _player);
         if (remaining > 0) return;
         if (area.barrier.activeSelf)
@@ -131,7 +133,9 @@ public class ForestChapter : MonoBehaviour
             area.lantern.color = Color.white;
             if (!Emberfall && Stage == encounters.Length - 1) trophy.SetActive(true);
         }
-        if (position.x >= area.lantern.transform.position.x - 0.6f)
+        // 必须在灯旁站稳，不能从高枝掠过或在桥下误触存档与修习。
+        if (Mathf.Abs(position.x - lantern.x) <= 1.35f && Mathf.Abs(position.y - lantern.y) < 0.75f
+            && _player.GroundDetected())
             LightLantern();
     }
 

@@ -26,7 +26,10 @@ public class PlayerGroundState : PlayerExtra
         if (stateMachine.currentState != this) return;
         if (Input.GetKeyDown(KeyCode.Space) && player.GroundDetected())
         {
-            stateMachine.ChangeState(player.jumpState);
+            if (yInput < 0 && player.TryDropThrough())
+                stateMachine.ChangeState(player.fallState);
+            else
+                stateMachine.ChangeState(player.jumpState);
             return;
         }
         

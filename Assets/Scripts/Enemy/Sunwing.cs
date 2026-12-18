@@ -55,7 +55,8 @@ public class Sunwing : Enemy
         switch (_phase)
         {
             case Phase.Watching:
-                if (_timer > 0 || delta.sqrMagnitude > 144 || player.stats.IsDead) return;
+                // 从低桥攀升时，先让玩家接近本层桥面再进入交战。
+                if (_timer > 0 || delta.y < -5.5f || delta.sqrMagnitude > 144 || player.stats.IsDead) return;
                 _phase = Phase.Volley;
                 _timer = 0.8f;
                 Intent = Enraged ? "FLARE" : "VOLLEY";
@@ -125,7 +126,8 @@ public class Sunwing : Enemy
     {
         // 锁定后不追踪玩家。落点限制在巢位附近，避免把火鸟引进上一段或桥下。
         _destination.x = Mathf.Clamp(target.x, _home.x - 11, _home.x + 11);
-        _destination.y = Mathf.Clamp(target.y, -0.95f, 1);
+        // 每座桥的巢位都在桥面上方四格，按本段高度限制俯冲，允许攻击高枝上的玩家。
+        _destination.y = Mathf.Clamp(target.y, _home.y - 3f, _home.y + 1f);
         bird.flipX = _destination.x > rb.position.x;
         warning.SetPosition(0, rb.position);
         warning.SetPosition(1, _destination);

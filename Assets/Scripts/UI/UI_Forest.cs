@@ -22,7 +22,7 @@ public class UI_Forest : MonoBehaviour
     private int _count;
     private Enemy _target;
     private string _intent;
-    private bool _left;
+    private string _direction;
 
     /// <summary>切换到指定区段的教学和目标。</summary>
     public void BeginArea(ForestChapter.Encounter area, bool night)
@@ -37,19 +37,21 @@ public class UI_Forest : MonoBehaviour
         _count = -1;
     }
 
-    /// <summary>更新剩余守卫数、目标相对方向和当前招式，仅在文本变化时重新排版。</summary>
-    public void Track(Enemy target, int count, float playerX)
+    /// <summary>按最近守卫或出口灯相对玩家的位移指引上下层，显示存活数量与守卫招式。</summary>
+    public void Track(Enemy target, int count, Vector2 offset)
     {
-        bool left = target != null && target.transform.position.x < playerX;
-        if (_count != count || _left != left)
+        string direction = offset.x < 0 ? "<" : ">";
+        if (Mathf.Abs(offset.y) > 4 && Mathf.Abs(offset.y) > Mathf.Abs(offset.x) * 0.65f)
+            direction = offset.y > 0 ? "UP" : "DOWN";
+        if (_count != count || _direction != direction)
         {
             _count = count;
-            _left = left;
-            objective.text = count == 0 ? "Reach the lantern   >" :
-                (left ? "<   " : "") + "Guards left   " + count + (left ? "" : "   >");
+            _direction = direction;
+            string goal = count == 0 ? "Reach the lantern" : "Guards left   " + count;
+            objective.text = direction == "<" ? "<   " + goal : goal + "   " + direction;
         }
 
-        bool visible = target != null && Mathf.Abs(target.transform.position.x - playerX) < 14;
+        bool visible = target != null && Mathf.Abs(offset.x) < 14 && Mathf.Abs(offset.y) < 9;
         if (targetPanel.activeSelf != visible) targetPanel.SetActive(visible);
         if (!visible) return;
         float ratio = target.stats.currentHealth / (float)target.stats.GetMaxHealth();
