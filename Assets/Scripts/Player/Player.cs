@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
+/// <summary>驱动玩家移动、攻击与冲刺状态，死亡和暂停期间不接收战斗输入。</summary>
 public class Player : Entity
 {
     public float moveSpeed;
@@ -21,7 +22,8 @@ public class Player : Entity
     public float dashSpeed;
     public float dashTime;
     public float dashCooldown;
-    private float dashTimer = 0;
+    public float DashRemaining { get; private set; }
+    public TrailRenderer swordTrail;
     
     [Header("Wall Jump")]
     public Vector2 wallJumpForce;
@@ -42,6 +44,7 @@ public class Player : Entity
     public PlayerMoveState moveState { get; private set; }
     public PlayerJumpState jumpState { get; private set; }
     public PlayerFallState fallState { get; private set; }
+    public PlayerAirAttackState AirAttack { get; private set; }
     public PlayerDashState dashState { get; private set; }
     public PlayerWallSlide wallSlide { get; private set; }
     public PlayerWallJunpState wallJump { get; private set; }
@@ -62,6 +65,7 @@ public class Player : Entity
         moveState = new PlayerMoveState(this, stateMachine, "Move");
         jumpState = new PlayerJumpState(this, stateMachine, "Jump");
         fallState = new PlayerFallState(this, stateMachine, "Jump");
+        AirAttack = new PlayerAirAttackState(this, stateMachine);
         dashState = new PlayerDashState(this, stateMachine, "Dash");
         wallSlide = new PlayerWallSlide(this, stateMachine, "WallSlide");
         wallJump = new PlayerWallJunpState(this, stateMachine, "WallJump");
@@ -82,33 +86,26 @@ public class Player : Entity
     protected  override void Update()
     {
         base.Update();
-        stateMachine.currentState.Update();
-        
-        dashTimer -= Time.deltaTime;
-        if (Input.GetKeyDown(KeyCode.LeftShift) && dashTimer <= 0)
+        if (stats.IsDead || Time.timeScale == 0) return;
+        DashRemaining = Mathf.Max(0, DashRemaining - Time.deltaTime);
+        if (Input.GetKeyDown(KeyCode.LeftShift) && DashRemaining == 0 && stateMachine.currentState != aimState)
         {
-            dashTimer = dashCooldown;
+            DashRemaining = dashCooldown;
             dashDir = Input.GetAxisRaw("Horizontal");
 
             if (dashDir == 0)
                 dashDir = facingDir;
             
-            stateMachine.ChangeState(dashState);            
+            stateMachine.ChangeState(dashState);
         }
+        stateMachine.currentState.Update();
     }
     
     public void AnimationTrigger() => stateMachine.currentState.AnimationFinish();
 
     public override bool GroundDetected()
     {
-        //利用长方形进行地面检测
-        Collider2D[] colliders = Physics2D.OverlapBoxAll(groundCheck.position, groundCheckSize, 0, whatIsGround);
-        if (colliders.Length > 0)
-        {
-            return true;
-        }
-        
-        return false;
+        return Physics2D.OverlapBox(groundCheck.position, groundCheckSize, 0, whatIsGround) != null;
     }
     
     public IEnumerator DeadCanvas()

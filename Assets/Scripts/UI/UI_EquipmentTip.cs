@@ -21,7 +21,7 @@ public class UI_EquipmentTip : MonoBehaviour
 
     public void UpdataTip(ItemData_Equipment item, Transform itemPos)
     {
-        nameText.text = item.name;
+        nameText.text = item.itemName;
         descriptionText.text = item.description;
         typeText.text = item.equipmentType.ToString();
         statText.text = item.GetEquipmentStatDes();

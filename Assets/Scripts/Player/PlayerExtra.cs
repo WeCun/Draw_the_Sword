@@ -22,7 +22,7 @@ public class PlayerExtra : PlayerState
     {
         base.Update();
         
-        if (Input.GetKeyDown(KeyCode.Mouse1))
+        if (Input.GetKeyDown(KeyCode.Mouse1) && SkillManager.instance.kunai.cooldownTimer <= 0)
         {
             stateMachine.ChangeState(player.aimState);
         }

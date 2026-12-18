@@ -21,6 +21,7 @@ public class PlayerFallState : PlayerAirState
     public override void Update()
     {
         base.Update();
+        if (stateMachine.currentState != this) return;
         
         if (player.GroundDetected())
         {

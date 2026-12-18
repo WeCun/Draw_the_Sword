@@ -13,33 +13,14 @@ MonoBehaviour:
   m_Name: Wooden
   m_EditorClassIdentifier: 
   itemType: 1
-  itemName: Wooden weapon
+  itemName: Ash Blade
   icon: {fileID: -1055781779, guid: be55291aae08d434db3da3b59db3ab4a, type: 3}
-  description: '12
-
-    12
-
-    12
-
-    12
-
-    12
-
-    12
-
-    12
-
-    12
-
-    21
-
-    12
-
-    12'
+  itemId: d08465b2000914a458e8b4cff2dc0ef4
+  description: A light sword from the forest lodge.
   equipmentType: 0
   maxHealth: 0
   armor: 0
   evasion: 0
-  damage: 5
-  critChance: 10
+  damage: 3
+  critChance: 5
   cirtPower: 0

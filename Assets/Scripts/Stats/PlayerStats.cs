@@ -2,9 +2,13 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>管理主角的受击保护与死亡流程。</summary>
 public class PlayerStats : CharacterStats
 {
     private Player player;
+
+    // 冲刺和受击保护各自结束，不互相提前解除。
+    protected override bool Protected => base.Protected || player.stateMachine.currentState == player.dashState;
 
     public override void Start()
     {
@@ -15,7 +19,9 @@ public class PlayerStats : CharacterStats
     public override void Die()
     {
         base.Die();
-        isDead = true;
+        StopAllCoroutines();
+        player.fx.CancelColorChange();
+        player.rb.simulated = false;
         player.stateMachine.ChangeState(player.dieState);
         StartCoroutine(player.DeadCanvas());
     }

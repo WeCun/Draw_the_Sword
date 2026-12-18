@@ -6,6 +6,8 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+/// <summary>控制游戏内菜单、暂停和从存档灯重试的流程。</summary>
+[DefaultExecutionOrder(-20)]
 public class UI : MonoBehaviour
 {
     public GameObject characterInformation;
@@ -16,12 +18,14 @@ public class UI : MonoBehaviour
     public UI_EquipmentTip equipmentTip;
     [SerializeField] private ScreenFader screenFader;
 
+    [SerializeField] private GameObject forestHud;
     [SerializeField] private GameObject deadBackGround;
     [SerializeField] private TextMeshProUGUI deadText;
     [SerializeField] private float charDelay;
     [SerializeField] private GameObject deadTip;
     
     private bool canRestart = false;
+    private bool _paused;
     
     private void Start()
     {
@@ -29,29 +33,42 @@ public class UI : MonoBehaviour
         //screenFader.FadeOut();
     }
 
-    public void Update()
+    private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.B))
+        PlayerManager manager = PlayerManager.instance;
+        if (manager.chapter.Complete) return;
+
+        if (manager.player.stats.IsDead)
         {
-            characterInformation.SetActive(!characterInformation.activeSelf);
+            if (canRestart && Input.GetKeyDown(KeyCode.Space))
+            {
+                canRestart = false;
+                SaveManager.instance.SaveGame();
+                StartCoroutine(RestartGame());
+            }
+            return;
         }
 
+        if (Input.GetKeyDown(KeyCode.B) && !settingUI.activeSelf)
+            characterInformation.SetActive(!characterInformation.activeSelf);
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            settingUI.SetActive(!settingUI.activeSelf);
+            if (characterInformation.activeSelf) characterInformation.SetActive(false);
+            else settingUI.SetActive(!settingUI.activeSelf);
         }
 
-        if (canRestart && Input.GetKeyDown(KeyCode.Space))
-        {
-            canRestart = false;
-            //关闭死亡文字、提示、以及背景
-            deadBackGround.SetActive(false);
-            deadText.color = Color.clear;
-            deadTip.SetActive(false);
-            
-            SaveManager.instance.DeleteSaveDate();
-            StartCoroutine(RestartGame());
-        }
+        // 关闭按钮也会直接隐藏面板，统一从面板可见性恢复时间。
+        bool paused = characterInformation.activeSelf || settingUI.activeSelf;
+        if (_paused == paused) return;
+        _paused = paused;
+        forestHud.SetActive(!paused);
+        Time.timeScale = paused ? 0 : 1;
+    }
+
+    private void OnDestroy()
+    {
+        Time.timeScale = 1;
+        Time.fixedDeltaTime = 0.02f;
     }
 
     public void SwitchInventory(GameObject targetInventory)

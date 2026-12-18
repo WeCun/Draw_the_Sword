@@ -13,12 +13,14 @@ MonoBehaviour:
   m_Name: Armor
   m_EditorClassIdentifier: 
   itemType: 1
-  itemName: Armor
+  itemName: Ranger Helm
   icon: {fileID: 1461977103, guid: be55291aae08d434db3da3b59db3ab4a, type: 3}
+  itemId: 96b26dc8bdbe8a1419ea2b7c87f4e54e
+  description: A reinforced helm for close combat.
   equipmentType: 1
-  maxHealth: 10
-  armor: 10
-  evasion: 10
+  maxHealth: 12
+  armor: 25
+  evasion: 0
   damage: 0
   critChance: 0
   cirtPower: 0

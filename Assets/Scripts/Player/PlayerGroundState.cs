@@ -23,14 +23,18 @@ public class PlayerGroundState : PlayerExtra
     public override void Update()
     {
         base.Update();
+        if (stateMachine.currentState != this) return;
         if (Input.GetKeyDown(KeyCode.Space) && player.GroundDetected())
         {
             stateMachine.ChangeState(player.jumpState);
             return;
         }
         
-         if(Input.GetKeyDown(KeyCode.Mouse0))
-             stateMachine.ChangeState(player.primaryAttack);
+        if (Input.GetKeyDown(KeyCode.Mouse0))
+        {
+            stateMachine.ChangeState(player.primaryAttack);
+            return;
+        }
             
         
         if(!player.GroundDetected())

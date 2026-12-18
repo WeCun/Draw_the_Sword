@@ -13,13 +13,14 @@ MonoBehaviour:
   m_Name: Nice
   m_EditorClassIdentifier: 
   itemType: 1
-  itemName: Nice
+  itemName: Moonsteel
   icon: {fileID: 998750072, guid: be55291aae08d434db3da3b59db3ab4a, type: 3}
-  description: 
+  itemId: 38bef8b1b90ee6a4581d3b2be7be1f78
+  description: A tempered blade for critical strikes.
   equipmentType: 0
   maxHealth: 0
   armor: 0
-  evasion: -3
-  damage: 10
-  critChance: 20
-  cirtPower: 10
+  evasion: 0
+  damage: 6
+  critChance: 15
+  cirtPower: 20

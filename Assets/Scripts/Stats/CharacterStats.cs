@@ -16,6 +16,7 @@ public enum StatType
     vitality
 }
 
+/// <summary>统一结算攻击、免伤、生命变化及死亡，伤害倍率以一为基准。</summary>
 public class CharacterStats : MonoBehaviour
 {
     [Header("Major stats")]
@@ -34,63 +35,59 @@ public class CharacterStats : MonoBehaviour
     public Stat evasion;
     public Stat maxHealth;
 
-    public int armorConstant;
+    [Min(1)] public int armorConstant = 100;
     public int currentHealth;
     public bool isInvincible;
 
     public float invincibleDuration;
     public Action onHealthChanged;
-    protected bool isDead = false;
+    public bool IsDead { get; private set; }
+    protected virtual bool Protected => isInvincible;
 
+    /// <summary>根据初始属性和装备计算满血值。</summary>
     public virtual void Start()
     {
         currentHealth = GetMaxHealth();
-        isDead = false;
+        IsDead = false;
     }
 
-    public void DoDamage(CharacterStats _target, float _damageMultiplier, Vector2 _knockbackPower, float _knockTime)
+    /// <summary>按攻击倍率和目标护甲结算，只有实际命中时才施加指定强度与时长的击退。</summary>
+    public bool DoDamage(CharacterStats target, float multiplier, Vector2 knockback, float duration)
     {
-        //判断此攻击会否会被闪避以及是否处于无敌状态
-        //先判断是否无敌，再判断是否会被闪避
-        if (_target.isDead || _target.isInvincible || TargetIsAvoid(_target))
-            return;
-        
-        int totalDamage = Mathf.RoundToInt((strength.GetValue() + damage.GetValue()) * _damageMultiplier);
-        //是否暴击
+        if (IsDead || target.IsDead || target.Protected || TargetIsAvoid(target))
+            return false;
+
+        float power = (strength.GetValue() + damage.GetValue()) * multiplier;
         if (IsCrit())
+            power *= (strength.GetValue() + cirtPower.GetValue()) / 100f;
+
+        // 零护甲时承受全额伤害，穿透不产生负护甲。
+        int defense = Mathf.Max(0, target.armor.GetValue() - armorpenetration.GetValue());
+        float reduction = target.armorConstant / (float)(target.armorConstant + defense);
+        target.TakeDamage(Mathf.Max(1, Mathf.RoundToInt(power * reduction)));
+        if (!target.IsDead)
         {
-           float totalCritPower = 0.1f * (strength.GetValue() + cirtPower.GetValue());
-           float critDamage = totalCritPower * totalDamage;
-           totalDamage = Mathf.RoundToInt(critDamage);
+            target.StartCoroutine(target.SetInvincible());
+            Entity victim = target.GetComponent<Entity>();
+            victim.SetKnockbackDir(transform);
+            victim.StartCoroutine(victim.HitKnockback(knockback, duration));
         }
-
-        _target.StartCoroutine("SetInvincible");
-        
-        //受击FX
-        _target.GetComponent<Entity>().SetKnockbackDir(transform);
-        StartCoroutine(_target.GetComponent<Entity>().HitKnockback(_knockbackPower, _knockTime));    
-        
-        //使用类似于英雄联盟的护甲穿透    实际伤害 = 伤害 * (护甲 / (护甲 + 护甲常量))
-        float _targetArmor = _target.armor.GetValue();
-        totalDamage = Mathf.RoundToInt(totalDamage * (_targetArmor / (armorConstant + _targetArmor)));
-        
-        //造成伤害
-        _target.TakeDamage(totalDamage);
+        return true;
     }
 
-    public void TakeDamage(int _damage)
+    /// <summary>扣除实际伤害，死亡只结算一次。</summary>
+    public void TakeDamage(int amount)
     {
-        currentHealth -= _damage;
-        
-        //血量更改
-        onHealthChanged?.Invoke();
-        if (currentHealth <= 0)
-            Die();
+        if (IsDead) return;
+        currentHealth = Mathf.Max(0, currentHealth - amount);
+        if (onHealthChanged != null) onHealthChanged();
+        if (currentHealth == 0) Die();
     }
 
+    /// <summary>记录死亡，阻止死亡动画期间继续受击或攻击。</summary>
     public virtual void Die()
     {
-        Debug.Log("Die");
+        IsDead = true;
     }
 
     private bool IsCrit()

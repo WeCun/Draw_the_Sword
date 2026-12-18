@@ -88,23 +88,11 @@ public class UI_ItemSlot : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         }
     }
 
+    /// <summary>右键快速穿脱，材料不参与穿戴操作。</summary>
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (eventData.button == PointerEventData.InputButton.Right)
-        {
-            if (item.data != null)
-            {
-                if(item.stackSize > 1) item.stackSize--;
-                else
-                {
-                    if(item.data.itemType == ItemType.Material)
-                        ui.itemTip.CloseTip();
-                    else
-                        ui.equipmentTip.CloseTip();
-                    item.data = null;
-                }
-                UpdateSlot();
-            }
-        }
+        if (eventData.button != PointerEventData.InputButton.Right || item.data == null) return;
+        OnPointerExit(eventData);
+        Inventory.instance.ToggleEquipment(this);
     }
 }

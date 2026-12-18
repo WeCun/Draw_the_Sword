@@ -3,6 +3,8 @@ using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
 
+/// <summary>在各系统初始化背包与生命值前恢复进度，供存档灯和退出流程写入。</summary>
+[DefaultExecutionOrder(-100)]
 public class SaveManager : MonoBehaviour
 {
     public static SaveManager instance;
@@ -51,7 +53,8 @@ public class SaveManager : MonoBehaviour
         }
     }
 
-    private void SaveGame()
+    /// <summary>将当前装备和已解锁的安全存档点一并写入。</summary>
+    public void SaveGame()
     {
         //把这里的总gameData传递到各个需要保存数据的地方进行数据保存
         foreach (ISaveManager saveManager in saveManagers)
@@ -70,17 +73,13 @@ public class SaveManager : MonoBehaviour
     //与场景切换无关,场景切换属于应用程序内部状态变化，不会触发应用级的退出事件。
     private void OnApplicationQuit()
     {
-        SaveGame(); 
+        if (gameData != null) SaveGame();
     }
 
     private List<ISaveManager> FindAllSaveManagers()    
     {
-        //FindObjectsOfType<MonoBehaviour>：获取场景中所有 MonoBehaviour 组件
-        //OfType<ISaveManager>：筛选出实现了 ISaveManager 接口的 MonoBehaviour 组件（Linq方法）
-        //todo:FindObjectsOfType<>只能查找继承自 Component 的类型，不能直接去查找ISaveManager
-        IEnumerable<ISaveManager> saveManagers = FindObjectsOfType<MonoBehaviour>().OfType<ISaveManager>();
-
-        return new List<ISaveManager>(saveManagers);
+        // 保留旧接口的实例顺序，保证穿戴属性和重生位置按原先顺序恢复。
+        return FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.InstanceID).OfType<ISaveManager>().ToList();
     }
 
     [ContextMenu("Delete data file")]

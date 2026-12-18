@@ -22,6 +22,7 @@ public class PlayerDoubleJumpState : PlayerAirState
     public override void Update()
     {
         base.Update();
+        if (stateMachine.currentState != this) return;
         
         if(rb.linearVelocity.y < 0.05f)
             stateMachine.ChangeState(player.fallState);

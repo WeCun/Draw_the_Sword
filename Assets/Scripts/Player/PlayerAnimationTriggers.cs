@@ -11,25 +11,20 @@ public class PlayerAnimationTriggers : MonoBehaviour
         player.AnimationTrigger();
     }
 
-    public void AttackTrigger(PlayerAttackConfig attackConfig)
+    /// <summary>只结算当前仍在播放的普攻，避免冲刺取消后迟到的命中事件。</summary>
+    public void AttackTrigger(PlayerAttackConfig config)
     {
-        Collider2D[] colliders = player.attackController.DectectTargets(attackConfig);
-        foreach (var hit in colliders)
-        {
-            if (hit.GetComponent<Enemy>() != null)
-            {
-                EnemyStats enemyStats = hit.GetComponent<EnemyStats>();
-                player.stats.DoDamage(enemyStats, attackConfig.damageMultiplier, attackConfig.knockbackPower, attackConfig.knockbackTime);
-            }
-            
-        }
+        if (player.stateMachine.currentState == player.primaryAttack)
+            player.attackController.Strike(config);
     }
 
-    public void AttackStart(PlayerAttackConfig attackConfig)
+    /// <summary>按当前普攻动画的配置施加起手位移。</summary>
+    public void AttackStart(PlayerAttackConfig config)
     {
-        player.attackController.AttackStart(attackConfig);
+        if (player.stateMachine.currentState == player.primaryAttack)
+            player.attackController.AttackStart(config);
     }
-    
+
     public void ThrowKuNai()
     {
         SkillManager.instance.kunai.CreateKuNai();

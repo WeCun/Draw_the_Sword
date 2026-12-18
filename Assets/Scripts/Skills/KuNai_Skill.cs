@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
+/// <summary>按同一初速度显示瞄准轨迹并在投掷动画的出手帧生成飞刀。</summary>
 public class KuNai_Skill : Skill
 {
     [SerializeField] private GameObject kunaiPrefab;
@@ -15,12 +16,14 @@ public class KuNai_Skill : Skill
     [SerializeField] private GameObject dotPrefab;
     [SerializeField] private Transform dotsParent;
     
-    public int kunaiDamage = 1;
+    public float damageMultiplier;
     public Vector2 kunaiKnockback;
     public float kunaiKnockbackDuration = 0.5f;
 
-    private GameObject[] dots;
-    private Vector2 finnalDir;
+    // 与关卡中地面及敌人的碰撞层一致，轨迹不穿过第一个可命中物。
+    private const int ObstacleMask = (1 << 6) | (1 << 8);
+    private GameObject[] _dots;
+    private Vector2 _launchVelocity;
     
     protected override void Start()
     {
@@ -32,63 +35,58 @@ public class KuNai_Skill : Skill
     protected override void Update()
     {
         base.Update();
+        if (Time.timeScale == 0) return;
+        cooldownTimer = Mathf.Max(0, cooldownTimer - Time.deltaTime);
 
-        if (Input.GetKey(KeyCode.Mouse1) && player.stateMachine.currentState == player.aimState)
+        if (player.stateMachine.currentState == player.aimState) ShowTrajectory();
+    }
+
+    /// <summary>用当前准星更新出手方向，轨迹点只显示到可命中位置。</summary>
+    public void ShowTrajectory()
+    {
+        Vector2 origin = dotsParent.position;
+        Vector2 direction = ((Vector2)Camera.main.ScreenToWorldPoint(Input.mousePosition) - origin).normalized;
+        _launchVelocity = Vector2.Scale(direction, lanunchForce);
+        Vector2 previous = origin;
+        bool blocked = false;
+        for (int i = 0; i < _dots.Length; i++)
         {
-            for (int i = 0; i < dotsNums; i++)
-            {
-                dots[i].transform.position = DotPosition(i * spaceBetweenDots);
-            }
-            SetDotsActive(true);
-        }
-        
-        if (Input.GetKeyUp(KeyCode.Mouse1))
-        {
-            finnalDir = new Vector2(AimDirection().normalized.x * lanunchForce.x, AimDirection().normalized.y * lanunchForce.y);
+            bool visible = !blocked;
+            if (_dots[i].activeSelf != visible) _dots[i].SetActive(visible);
+            if (blocked) continue;
+            float t = (i + 1) * spaceBetweenDots;
+            Vector2 point = origin + _launchVelocity * t + 0.5f * Physics2D.gravity * kunaiGravity * t * t;
+            RaycastHit2D hit = Physics2D.Linecast(previous, point, ObstacleMask);
+            blocked = hit.collider != null;
+            _dots[i].transform.position = blocked ? hit.point : point;
+            previous = point;
         }
     }
 
+    /// <summary>使用最后一帧瞄准的方向，松开按键后移动鼠标不再改变弹道。</summary>
     public void CreateKuNai()
     {
+        if (cooldownTimer > 0 || player.stats.IsDead) return;
+        cooldownTimer = cooldown;
         GameObject newKuNai = Instantiate(kunaiPrefab, dotsParent.transform.position, transform.rotation);
         KuNai_Skill_Controller newKuNaiScripts = newKuNai.GetComponent<KuNai_Skill_Controller>();
         
-        newKuNaiScripts.SetKuNai(kunaiGravity, finnalDir, kunaiDamage, kunaiKnockback, kunaiKnockbackDuration);
-        SetDotsActive(false);
+        newKuNaiScripts.SetKuNai(kunaiGravity, _launchVelocity, damageMultiplier, kunaiKnockback, kunaiKnockbackDuration);
     }
 
-    public void SetDotsActive(bool isActive)
+    /// <summary>松开瞄准或被打断时收起所有轨迹点。</summary>
+    public void HideTrajectory()
     {
-        for (int i = 0; i < dotsNums; i++)
-        {
-            dots[i].SetActive(isActive);
-        }
+        foreach (var dot in _dots) dot.SetActive(false);
     }
     
-    public void GenerateDots()
+    private void GenerateDots()
     {
-        dots = new GameObject[dotsNums];
+        _dots = new GameObject[dotsNums];
         for (int i = 0; i < dotsNums; i++)
         {
-            dots[i] = Instantiate(dotPrefab, dotsParent.transform.position, Quaternion.identity, dotsParent);
-            dots[i].SetActive(false);
+            _dots[i] = Instantiate(dotPrefab, dotsParent.transform.position, Quaternion.identity, dotsParent);
+            _dots[i].SetActive(false);
         }
-    }
-
-    private Vector2 AimDirection()
-    {
-        Vector2 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        //Vector2 playerPos = player.transform.position;
-        Vector2 dir = mousePos - (Vector2)dotsParent.transform.position;
-
-        return dir;
-    }
-
-    private Vector2 DotPosition(float t)
-    {
-        Vector2 pos = (Vector2)dotsParent.transform.position + new Vector2(
-                          AimDirection().normalized.x * lanunchForce.x, AimDirection().normalized.y * lanunchForce.y) * t +
-                      0.5f * (Physics2D.gravity * kunaiGravity) * (t * t);
-        return pos;
     }
 }

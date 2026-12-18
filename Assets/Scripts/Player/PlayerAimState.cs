@@ -12,11 +12,13 @@ public class PlayerAimState : PlayerState
     public override void Enter()
     {
         base.Enter();
+        SkillManager.instance.kunai.ShowTrajectory();
     }
 
     public override void Exit()
     {
         base.Exit();
+        SkillManager.instance.kunai.HideTrajectory();
         Time.timeScale = 1;
         Time.fixedDeltaTime = 0.02f;
     }
@@ -30,7 +32,10 @@ public class PlayerAimState : PlayerState
         Time.fixedDeltaTime = Time.timeScale * 0.02f;
         
         if (Input.GetKeyUp(KeyCode.Mouse1) || !Input.GetKey(KeyCode.Mouse1))
-            stateMachine.ChangeState(player.idleState);
+        {
+            stateMachine.ChangeState(player.GroundDetected() ? (PlayerState)player.idleState : player.fallState);
+            return;
+        }
 
         if (xInput != 0)
             player.SetVelocity(xInput * player.moveSpeed, rb.linearVelocity.y);

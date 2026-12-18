@@ -5,21 +5,23 @@ using Cinemachine;
 using UnityEngine;
 using UnityEngine.Serialization;
 
+/// <summary>野猪巡逻与冲锋，猪王在半血后追加折返冲锋。</summary>
 public class PigKing : Enemy
 {
     public float idleTime;
     
-    public float battleTime;
+    public bool isBoss;
+    public float chargeDuration;
     public float runSpeed;
-    public float turnTime;
+    public float windup;
     public float hitDuration;
 
     [Header("Walk")]
     public float walkTime;
     public float walkSpeed;
     
+    public bool Enraged => isBoss && stats.currentHealth * 2 <= stats.GetMaxHealth();
     [Header("Attack")]
-    public int damage;
     public Vector2 knockBackForce;
     public float knockBackDuration;
     
@@ -54,19 +56,58 @@ public class PigKing : Enemy
         stateMachine.Initialize(idleState);
     }
     
-    protected override void Update()
+    /// <summary>根据玩家所在方向锁定冲锋朝向，蓄力后不再追踪。</summary>
+    public void LockDirection()
     {
-        base.Update();
+        if ((PlayerManager.instance.player.transform.position.x - transform.position.x) * facingDir < 0)
+            Flip();
     }
 
-    //改变怪物的状态为受击状态
-    public override void ChangeHitState(float _hitDuration)
+    /// <summary>显示本次攻击的预警或可反击的破绽。</summary>
+    public void SetIntent(string intent, bool warning)
     {
-        hitDuration = _hitDuration;
+        Intent = intent;
+        fx.Warn(warning);
+    }
+
+    /// <summary>首领不被普通攻击打断冲锋。</summary>
+    public override IEnumerator HitKnockback(Vector2 power, float duration)
+    {
+        if (!isBoss)
+            return base.HitKnockback(power, duration);
+        return FlashBoss();
+    }
+
+    private IEnumerator FlashBoss()
+    {
+        fx.RedColorBlink();
+        yield return new WaitForSeconds(0.08f);
+        fx.CancelColorChange();
+        fx.Warn(stateMachine.currentState == runState && runState.WindingUp);
+    }
+
+    /// <summary>普通野猪受击后进入对应时长的硬直。</summary>
+    public override void ChangeHitState(float duration)
+    {
+        hitDuration = duration;
         stateMachine.ChangeState(hitState);
     }
-    
-    public bool PlayerDetected() => Physics2D.Raycast(wallCheck.position + new Vector3(0, .1f), Vector2.right * facingDir, playerCheckDis, whatIsPlayer);
+
+    /// <summary>停止移动并交给原有死亡动画事件销毁。</summary>
+    public override void Die()
+    {
+        base.Die();
+        stateMachine.ChangeState(dieState);
+        anim.Play("pigkingDie", 0, 0);
+    }
+
+    /// <summary>只在同一高度附近发现玩家，避免对高台持续空冲。</summary>
+    public bool PlayerDetected()
+    {
+        Vector2 delta = PlayerManager.instance.player.transform.position - transform.position;
+        return Mathf.Abs(delta.x) <= playerCheckDis && Mathf.Abs(delta.y) < 2.3f;
+    }
+
     protected override void OnDrawGizmos()
     {
         base.OnDrawGizmos();

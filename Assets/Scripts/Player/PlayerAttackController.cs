@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
+/// <summary>在角色跟随的攻击范围内结算挥剑、拔刀和空中下斩。</summary>
 public class PlayerAttackController
 {
     private Transform attackCheck;
@@ -11,6 +12,11 @@ public class PlayerAttackController
     public PlayerAttackConfig attackConfig;
     public float moveTimer;
     
+    private readonly Collider2D[] _targets = new Collider2D[16];
+    private readonly HashSet<Enemy> _dashHits = new HashSet<Enemy>();
+    private readonly ContactFilter2D _filter = new ContactFilter2D { useLayerMask = true, layerMask = 1 << 8 };
+
+    /// <summary>绑定当前场景的主角攻击点。</summary>
     public PlayerAttackController()
     {
         player = PlayerManager.instance.player;
@@ -28,29 +34,47 @@ public class PlayerAttackController
         moveTimer = _attackConfig.movementTime;
     }
     
-    public Collider2D[] DectectTargets(PlayerAttackConfig _attackConfig)
+    /// <summary>按动画事件传入的攻击配置完成本段普攻。</summary>
+    public void Strike(PlayerAttackConfig config)
     {
-        attackConfig = _attackConfig;
-        switch(attackConfig.shape)
+        Vector2 origin = (Vector2)attackCheck.position + new Vector2(config.offsetX * player.facingDir, config.offsetY);
+        int count = config.shape == AttackShape.Circle
+            ? Physics2D.OverlapCircle(origin, config.range, _filter, _targets)
+            : Physics2D.OverlapBox(origin, config.size, 0, _filter, _targets);
+        Hit(count, config.damageMultiplier, config.knockbackPower, config.knockbackTime, false);
+    }
+
+    /// <summary>开启一次新拔刀，整段冲刺内同一敌人只结算一次。</summary>
+    public void BeginDraw()
+    {
+        _dashHits.Clear();
+        player.swordTrail.emitting = true;
+    }
+
+    /// <summary>沿冲刺方向持续扫过身前范围。</summary>
+    public void DrawSlash()
+    {
+        int count = Physics2D.OverlapBox(attackCheck.position, new Vector2(3.4f, 2.3f), 0, _filter, _targets);
+        Hit(count, Inventory.instance.HasEquipped(EquipmentType.Amulet) ? 2.8f : 1.9f, new Vector2(6, 3), 0.18f, true);
+    }
+
+    /// <summary>脚下有可受击敌人时返回命中结果，用于触发反弹。</summary>
+    public bool Plunge()
+    {
+        Vector2 center = (Vector2)player.transform.position + Vector2.down * 1.3f;
+        int count = Physics2D.OverlapBox(center, new Vector2(2.6f, 1.9f), 0, _filter, _targets);
+        return Hit(count, 1.5f, new Vector2(3, 1), 0.12f, false);
+    }
+
+    private bool Hit(int count, float power, Vector2 force, float duration, bool draw)
+    {
+        bool landed = false;
+        for (int i = 0; i < count; i++)
         {
-            case AttackShape.Circle:
-                return CircleDetectTargets(_attackConfig);
-            case AttackShape.Rectangle:
-                return RectangleDetectTargets(_attackConfig);
-            default:
-                return null;
+            Enemy enemy = _targets[i].GetComponent<Enemy>();
+            if (draw && !_dashHits.Add(enemy)) continue;
+            landed |= player.stats.DoDamage(enemy.stats, power, force, duration);
         }
-    }
-
-    private Collider2D[] CircleDetectTargets(PlayerAttackConfig attackConfig)
-    {
-        Vector2 attackDir = new Vector2(attackCheck.position.x + attackConfig.offsetX, attackCheck.position.y + attackConfig.offsetY);
-        return Physics2D.OverlapCircleAll(attackDir, attackConfig.range);
-    }
-
-    private Collider2D[] RectangleDetectTargets(PlayerAttackConfig attackConfig)
-    {
-        Vector2 attackDir = new Vector2(attackCheck.position.x + attackConfig.offsetX, attackCheck.position.y + attackConfig.offsetY);
-        return Physics2D.OverlapBoxAll(attackDir, attackConfig.size, 0f);
+        return landed;
     }
 }

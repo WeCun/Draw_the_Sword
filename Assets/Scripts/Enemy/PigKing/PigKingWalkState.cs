@@ -11,6 +11,7 @@ public class PigKingWalkState : PigKingGroundState
     public override void Start()
     {
         base.Start();
+        stateTimer = enemy.walkTime;
     }
 
     public override void Exit()
@@ -21,9 +22,10 @@ public class PigKingWalkState : PigKingGroundState
     public override void Update()
     {
         base.Update();
+        if (stateMachine.currentState != this) return;
         
         enemy.SetVelocity(enemy.walkSpeed * enemy.facingDir, enemy.rb.linearVelocity.y);
-        if(enemy.WallDetected() || !enemy.GroundDetected())
+        if(stateTimer <= 0 || enemy.WallDetected() || !enemy.GroundDetected())
         {
             enemy.Flip();
             stateMachine.ChangeState(enemy.idleState);

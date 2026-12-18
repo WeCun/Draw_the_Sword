@@ -5,6 +5,13 @@ using UnityEngine;
 public class PlayerPrimaryAttackState : PlayerState
 {
     public int comboCounter { get; private set; } = 0;
+    private static readonly int[] AttackStates =
+    {
+        Animator.StringToHash("Base Layer.PlayerPrimaryAttack.PlayerAttack1"),
+        Animator.StringToHash("Base Layer.PlayerPrimaryAttack.PlayerAttack2"),
+        Animator.StringToHash("Base Layer.PlayerPrimaryAttack.PlayerAttack3")
+    };
+    private bool _queued;
     private float lastAttackTime;
     private float comboWindow = 1;
     
@@ -19,13 +26,9 @@ public class PlayerPrimaryAttackState : PlayerState
         if (comboCounter > 2 || Time.time - lastAttackTime > comboWindow)
             comboCounter = 0;
         
+        _queued = false;
         player.anim.SetInteger("ComboCounter", comboCounter);
-
-        /*xInput = 0;
-        xInput = Input.GetAxisRaw("Horizontal");
-        float attackDir = player.facingDir;
-        if (xInput != 0) attackDir = xInput;*/
-
+        player.anim.Play(AttackStates[comboCounter], 0, 0);
     }
 
     public override void Exit()
@@ -45,7 +48,10 @@ public class PlayerPrimaryAttackState : PlayerState
         if(player.attackController.moveTimer < 0)
             player.SetZeroVelocity();
         
-        if(animTrigger)
-            stateMachine.ChangeState(player.idleState);
+        // 动画结束前预输入下一刀，第三刀后回到站立。
+        if (Input.GetKeyDown(KeyCode.Mouse0) && comboCounter < 2) _queued = true;
+        if (!animTrigger) return;
+        stateMachine.ChangeState(player.idleState);
+        if (_queued) stateMachine.ChangeState(player.primaryAttack);
     }
 }

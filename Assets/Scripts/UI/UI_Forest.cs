@@ -1,0 +1,71 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>显示林地区段、最近敌人、战斗预警和通关结算。</summary>
+public class UI_Forest : MonoBehaviour
+{
+    [SerializeField] private TextMeshProUGUI areaName;
+    [SerializeField] private TextMeshProUGUI objective;
+    [SerializeField] private TextMeshProUGUI hint;
+    [SerializeField] private TextMeshProUGUI message;
+    [SerializeField] private TextMeshProUGUI enemyName;
+    [SerializeField] private Image health;
+    [SerializeField] private GameObject targetPanel;
+    [SerializeField] private GameObject victory;
+    private int _count;
+    private Enemy _target;
+    private string _intent;
+    private bool _left;
+
+    /// <summary>切换到指定区段的教学和目标。</summary>
+    public void BeginArea(ForestChapter.Encounter area)
+    {
+        areaName.text = area.title;
+        hint.text = area.hint;
+        _count = -1;
+    }
+
+    /// <summary>更新剩余守卫数、目标相对方向和当前招式，仅在文本变化时重新排版。</summary>
+    public void Track(Enemy target, int count, float playerX)
+    {
+        bool left = target != null && target.transform.position.x < playerX;
+        if (_count != count || _left != left)
+        {
+            _count = count;
+            _left = left;
+            objective.text = count == 0 ? "Reach the lantern   >" :
+                (left ? "<   " : "") + "Guards left   " + count + (left ? "" : "   >");
+        }
+
+        bool visible = target != null && Mathf.Abs(target.transform.position.x - playerX) < 14;
+        if (targetPanel.activeSelf != visible) targetPanel.SetActive(visible);
+        if (!visible) return;
+        float ratio = target.stats.currentHealth / (float)target.stats.GetMaxHealth();
+        health.rectTransform.localScale = new Vector3(ratio, 1, 1);
+        if (_target == target && _intent == target.Intent) return;
+        _target = target;
+        _intent = target.Intent;
+        enemyName.text = string.IsNullOrEmpty(_intent) ? target.name : target.name + "    /    " + _intent;
+    }
+
+    /// <summary>短暂显示拾取和存档提示，后到的提示替换前一条。</summary>
+    public void Notify(string text)
+    {
+        message.text = text;
+        CancelInvoke(nameof(ClearMessage));
+        Invoke(nameof(ClearMessage), 2.4f);
+    }
+
+    private void ClearMessage()
+    {
+        message.text = "";
+    }
+
+    /// <summary>显示完成界面，冻结世界直到返回标题。</summary>
+    public void ShowVictory()
+    {
+        victory.SetActive(true);
+        Time.timeScale = 0;
+    }
+}

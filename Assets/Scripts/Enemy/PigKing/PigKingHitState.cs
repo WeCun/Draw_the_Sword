@@ -17,7 +17,7 @@ public class PigKingHitState : EnemyState
         base.Start();
         player = PlayerManager.instance.player.transform;
         //调用受击特效
-        enemy.fx.InvokeRepeating("RedColorBlink", 0, .1f);
+        enemy.fx.InvokeRepeating("RedColorBlink", 0, .06f);
         stateTimer = enemy.hitDuration;
     }
 

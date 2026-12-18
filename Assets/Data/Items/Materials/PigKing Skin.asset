@@ -13,5 +13,7 @@ MonoBehaviour:
   m_Name: PigKing Skin
   m_EditorClassIdentifier: 
   itemType: 0
-  itemName: PigKing Skin
+  itemName: Boar Pelt
+  itemId: da920f58a7e0d944e9627dc942579664
+  description: A trophy from the old forest.
   icon: {fileID: -30923116, guid: be55291aae08d434db3da3b59db3ab4a, type: 3}

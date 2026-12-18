@@ -12,6 +12,7 @@ public class PlayerDieState : PlayerState
     public override void Enter()
     {
         base.Enter();
+        player.anim.Play("playerDie", 0, 0);
         player.SetZeroVelocity();
         
     }

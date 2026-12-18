@@ -4,23 +4,14 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>显示实际冲刺剩余时间，避免菜单或不可行动时误触发图标。</summary>
 public class UI_InGame : MonoBehaviour
 {
     [SerializeField] private Image dashImage;
 
     private void Update()
     {
-        if(Input.GetKeyDown(KeyCode.LeftShift) && dashImage.fillAmount <= 0)
-            dashImage.fillAmount = 1;
-        
-        FreshImageCooldown(dashImage, PlayerManager.instance.player.dashCooldown);
-    }
-
-    private void FreshImageCooldown(Image _image, float _cooldown)
-    {
-        if (_image.fillAmount > 0)
-        {
-            _image.fillAmount -= Time.deltaTime / _cooldown;
-        }
+        Player player = PlayerManager.instance.player;
+        dashImage.fillAmount = player.DashRemaining / player.dashCooldown;
     }
 }

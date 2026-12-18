@@ -21,11 +21,18 @@ public class PlayerAirState : PlayerExtra
     public override void Update()
     {
         base.Update();
+        if (stateMachine.currentState != this) return;
+        if (Input.GetKeyDown(KeyCode.Mouse0))
+        {
+            stateMachine.ChangeState(player.AirAttack);
+            return;
+        }
 
         if (Input.GetKeyDown(KeyCode.Space) && player.jumpCount > 0)
         {
             player.jumpCount--;
             stateMachine.ChangeState(player.doubleJump);
+            return;
         }
         
         if (xInput != 0)
@@ -38,7 +45,8 @@ public class PlayerAirState : PlayerExtra
             player.SetVelocity(0, rb.linearVelocity.y);
         }
 
-        if (player.WallDetected() && xInput != 0 && xInput == player.facingDir)
+        // 紧贴台阶起跳时先让角色升到台面上，只有下落时才能进入滑墙。
+        if (rb.linearVelocity.y <= 0 && xInput == player.facingDir && player.WallDetected())
         {
             stateMachine.ChangeState(player.wallSlide);
         }
