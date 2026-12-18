@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   itemType: 1
   itemName: Storm Seal
-  icon: {fileID: 1501868837, guid: be55291aae08d434db3da3b59db3ab4a, type: 3}
+  icon: {fileID: 21300103, guid: 7d9e12a10129351b02afa4ce035f3e5b, type: 3}
   itemId: 9df8148f0149406098e47d2f29114182
   description: Stronger draw slash during a dash.
   equipmentType: 2

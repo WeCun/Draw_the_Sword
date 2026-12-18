@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemType: 1
   itemName: Ash Blade
-  icon: {fileID: -1055781779, guid: be55291aae08d434db3da3b59db3ab4a, type: 3}
+  icon: {fileID: 21300100, guid: 7d9e12a10129351b02afa4ce035f3e5b, type: 3}
   itemId: d08465b2000914a458e8b4cff2dc0ef4
   description: A light sword from the forest lodge.
   equipmentType: 0

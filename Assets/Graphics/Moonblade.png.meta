@@ -1,0 +1,534 @@
+fileFormatVersion: 2
+guid: 55ce1bc244ea08f789ebfe209ae95287
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 111
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Moonblade_0
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 950
+        width: 289
+        height: 301
+      alignment: 9
+      pivot: {x: 0.5501730, y: 0.0531561}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be4b0f656c40aa0303a797be79d4eeeb
+      internalID: 21300100
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Moonblade_1
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 955
+        width: 282
+        height: 275
+      alignment: 9
+      pivot: {x: 0.5070922, y: 0.0581818}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e1e9ae0092c31b63aea9ecf3094f418
+      internalID: 21300101
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Moonblade_2
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 953
+        width: 285
+        height: 277
+      alignment: 9
+      pivot: {x: 0.5333333, y: 0.0758123}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df73504403111261ae31bd77293661f0
+      internalID: 21300102
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Moonblade_3
+      rect:
+        serializedVersion: 2
+        x: 954
+        y: 954
+        width: 299
+        height: 274
+      alignment: 9
+      pivot: {x: 0.5284281, y: 0.0693431}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61318e91147072e0a813da1a77182f10
+      internalID: 21300103
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Moonblade_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 642
+        width: 310
+        height: 272
+      alignment: 9
+      pivot: {x: 0.5774194, y: 0.0992647}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a3b576ead659b734eca272a963243be
+      internalID: 21300104
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Moonblade_5
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 649
+        width: 288
+        height: 293
+      alignment: 9
+      pivot: {x: 0.5104167, y: 0.1467577}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ba6c04b189a899906582fbb418edf91
+      internalID: 21300105
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Moonblade_6
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 642
+        width: 301
+        height: 301
+      alignment: 9
+      pivot: {x: 0.5182724, y: 0.1428571}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c88b3e35317e236960b6721d63e91966
+      internalID: 21300106
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Moonblade_7
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 632
+        width: 262
+        height: 312
+      alignment: 9
+      pivot: {x: 0.5000000, y: 0.0961538}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be3142b550f1def8c6231a7e2fa7fab5
+      internalID: 21300107
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Moonblade_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 346
+        width: 302
+        height: 287
+      alignment: 9
+      pivot: {x: 0.5827815, y: 0.0627178}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3fea0c40efcaaa34866a12c827e83f0
+      internalID: 21300108
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Moonblade_9
+      rect:
+        serializedVersion: 2
+        x: 307
+        y: 353
+        width: 319
+        height: 276
+      alignment: 9
+      pivot: {x: 0.3949843, y: 0.0471014}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: feecaa2522d62c89173d5b46450932fd
+      internalID: 21300109
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Moonblade_10
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 354
+        width: 311
+        height: 248
+      alignment: 9
+      pivot: {x: 0.4501608, y: 0.0604839}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 134fdeb50747afae7a95c9c4c451655c
+      internalID: 21300110
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Moonblade_11
+      rect:
+        serializedVersion: 2
+        x: 939
+        y: 354
+        width: 315
+        height: 255
+      alignment: 9
+      pivot: {x: 0.4317460, y: 0.0666667}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a72b3765e87b9884c901c900d77a3c47
+      internalID: 21300111
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Moonblade_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 339
+        height: 341
+      alignment: 9
+      pivot: {x: 0.4365782, y: 0.0381232}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99cb9529eff4b2b0e12f75fbf0a0662d
+      internalID: 21300112
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Moonblade_13
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 0
+        width: 247
+        height: 344
+      alignment: 9
+      pivot: {x: 0.4979757, y: 0.1569767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de389fe652c48cc12ff995a743c4d94b
+      internalID: 21300113
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Moonblade_14
+      rect:
+        serializedVersion: 2
+        x: 610
+        y: 0
+        width: 297
+        height: 347
+      alignment: 9
+      pivot: {x: 0.5151515, y: 0.0317003}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b436e6ef711c94875d63e7f152b70a2a
+      internalID: 21300114
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Moonblade_15
+      rect:
+        serializedVersion: 2
+        x: 939
+        y: 0
+        width: 301
+        height: 220
+      alignment: 9
+      pivot: {x: 0.4717608, y: 0.0727273}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d96f9101cccf407fc2df4fd25a5898b
+      internalID: 21300115
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Moonblade_16
+      rect:
+        serializedVersion: 2
+        x: 82
+        y: 1113
+        width: 129
+        height: 129
+      alignment: 9
+      pivot: {x: 0.5000000, y: 0.5000000}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 762ad519a0783ff0675a58e7ef38a3ac
+      internalID: 21300116
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Moonblade_0: 21300100
+      Moonblade_1: 21300101
+      Moonblade_2: 21300102
+      Moonblade_3: 21300103
+      Moonblade_4: 21300104
+      Moonblade_5: 21300105
+      Moonblade_6: 21300106
+      Moonblade_7: 21300107
+      Moonblade_8: 21300108
+      Moonblade_9: 21300109
+      Moonblade_10: 21300110
+      Moonblade_11: 21300111
+      Moonblade_12: 21300112
+      Moonblade_13: 21300113
+      Moonblade_14: 21300114
+      Moonblade_15: 21300115
+      Moonblade_16: 21300116
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

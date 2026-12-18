@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemType: 1
   itemName: Ranger Helm
-  icon: {fileID: 1461977103, guid: be55291aae08d434db3da3b59db3ab4a, type: 3}
+  icon: {fileID: 21300102, guid: 7d9e12a10129351b02afa4ce035f3e5b, type: 3}
   itemId: 96b26dc8bdbe8a1419ea2b7c87f4e54e
   description: A reinforced helm for close combat.
   equipmentType: 1

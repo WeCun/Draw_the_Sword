@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemType: 1
   itemName: Moonsteel
-  icon: {fileID: 998750072, guid: be55291aae08d434db3da3b59db3ab4a, type: 3}
+  icon: {fileID: 21300101, guid: 7d9e12a10129351b02afa4ce035f3e5b, type: 3}
   itemId: 38bef8b1b90ee6a4581d3b2be7be1f78
   description: A tempered blade for critical strikes.
   equipmentType: 0
