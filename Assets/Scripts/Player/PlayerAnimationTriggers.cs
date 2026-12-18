@@ -25,6 +25,13 @@ public class PlayerAnimationTriggers : MonoBehaviour
             player.attackController.AttackStart(config);
     }
 
+    /// <summary>落地挥剑帧结算范围伤害，退出特殊攻击后不再响应。</summary>
+    public void ThunderStrike()
+    {
+        if (player.stateMachine.currentState == player.Thunder)
+            player.attackController.ThunderStrike();
+    }
+
     public void ThrowKuNai()
     {
         SkillManager.instance.kunai.CreateKuNai();

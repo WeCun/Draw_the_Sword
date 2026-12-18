@@ -23,7 +23,9 @@ public class PlayerManager : MonoBehaviour, ISaveManager
     public void LoadData(GameData _data)
     {
         currency = _data.currency;
-        chapter.Restore(_data.forestStage);
+        // 上一版存档没有流派记录，已点亮的灯可在进入场景后补选。
+        player.Arts = _data.swordArts ?? new SwordArts();
+        chapter.Restore(_data.forestStage, _data.nightHunt);
     }
 
     /// <summary>保存已完成区段，不记录坠落或死亡中的瞬时坐标。</summary>
@@ -31,5 +33,7 @@ public class PlayerManager : MonoBehaviour, ISaveManager
     {
         _data.currency = currency;
         _data.forestStage = chapter.Stage;
+        _data.nightHunt = chapter.Night;
+        _data.swordArts = player.Arts;
     }
 }

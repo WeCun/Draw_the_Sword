@@ -8,6 +8,13 @@ public class ForestParallax : MonoBehaviour
     [SerializeField] private float speed;
     [SerializeField] private float width;
 
+    private void Start()
+    {
+        if (!PlayerManager.instance.chapter.Night) return;
+        foreach (var layer in GetComponentsInChildren<SpriteRenderer>())
+            layer.color = new Color(0.49f, 0.48f, 0.78f);
+    }
+
     private void LateUpdate()
     {
         Vector3 cameraPosition = view.position;

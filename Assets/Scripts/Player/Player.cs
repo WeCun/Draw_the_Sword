@@ -24,6 +24,10 @@ public class Player : Entity
     public float dashCooldown;
     public float DashRemaining { get; private set; }
     public TrailRenderer swordTrail;
+    public SwordArts Arts { get; internal set; }
+    public CombatFeedback Feedback { get; private set; }
+    public float DashCooldown => dashCooldown * Arts.DashRecovery;
+    public Vector2 Feet => groundCheck.position;
     
     [Header("Wall Jump")]
     public Vector2 wallJumpForce;
@@ -45,6 +49,7 @@ public class Player : Entity
     public PlayerJumpState jumpState { get; private set; }
     public PlayerFallState fallState { get; private set; }
     public PlayerAirAttackState AirAttack { get; private set; }
+    public PlayerThunderState Thunder { get; private set; }
     public PlayerDashState dashState { get; private set; }
     public PlayerWallSlide wallSlide { get; private set; }
     public PlayerWallJunpState wallJump { get; private set; }
@@ -60,7 +65,9 @@ public class Player : Entity
     protected  override void Awake()
     {
         base.Awake();
+        Feedback = GetComponent<CombatFeedback>();
         stateMachine = new PlayerStateMachine();
+        Thunder = new PlayerThunderState(this, stateMachine);
         idleState = new PlayerIdleState(this, stateMachine, "Idle");
         moveState = new PlayerMoveState(this, stateMachine, "Move");
         jumpState = new PlayerJumpState(this, stateMachine, "Jump");
@@ -88,9 +95,13 @@ public class Player : Entity
         base.Update();
         if (stats.IsDead || Time.timeScale == 0) return;
         DashRemaining = Mathf.Max(0, DashRemaining - Time.deltaTime);
-        if (Input.GetKeyDown(KeyCode.LeftShift) && DashRemaining == 0 && stateMachine.currentState != aimState)
+        // 落雷可以衔接普攻及冲刺，瞄准时保留原有的松键投掷操作。
+        bool canAct = stateMachine.currentState != Thunder && stateMachine.currentState != aimState;
+        if (canAct && Input.GetKeyDown(KeyCode.Q) && Arts.Focus == Arts.Cost)
+            stateMachine.ChangeState(Thunder);
+        else if (canAct && Input.GetKeyDown(KeyCode.LeftShift) && DashRemaining == 0)
         {
-            DashRemaining = dashCooldown;
+            DashRemaining = DashCooldown;
             dashDir = Input.GetAxisRaw("Horizontal");
 
             if (dashDir == 0)
@@ -101,6 +112,13 @@ public class Player : Entity
         stateMachine.currentState.Update();
     }
     
+    /// <summary>空中释放落雷时先寻找招式范围内的地表，跨越深沟时保留空中释放位置。</summary>
+    public Vector2 ThunderOrigin()
+    {
+        var ground = Physics2D.Raycast(Feet + Vector2.up * 0.15f, Vector2.down, 4.8f, whatIsGround);
+        return ground.collider != null ? ground.point : Feet;
+    }
+
     public void AnimationTrigger() => stateMachine.currentState.AnimationFinish();
 
     public override bool GroundDetected()

@@ -7,8 +7,9 @@ public class PlayerStats : CharacterStats
 {
     private Player player;
 
-    // 冲刺和受击保护各自结束，不互相提前解除。
-    protected override bool Protected => base.Protected || player.stateMachine.currentState == player.dashState;
+    // 冲刺、落雷和受击保护互相独立。
+    protected override bool Protected => base.Protected || player.stateMachine.currentState == player.dashState ||
+                                         player.stateMachine.currentState == player.Thunder;
 
     public override void Start()
     {

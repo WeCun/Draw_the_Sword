@@ -36,7 +36,7 @@ public class UI : MonoBehaviour
     private void Update()
     {
         PlayerManager manager = PlayerManager.instance;
-        if (manager.chapter.Complete) return;
+        if (manager.chapter.Complete || manager.chapter.Choosing) return;
 
         if (manager.player.stats.IsDead)
         {

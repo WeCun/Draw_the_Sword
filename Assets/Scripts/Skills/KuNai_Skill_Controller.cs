@@ -36,7 +36,7 @@ public class KuNai_Skill_Controller : MonoBehaviour
         // 飞刀可穿过拾取物和施放者，仅在地形或敌人处消失。
         if (collider.isTrigger || collider.GetComponent<Player>() != null) return;
         if (collider.TryGetComponent(out Enemy enemy))
-            PlayerManager.instance.player.stats.DoDamage(enemy.stats, _damageMultiplier, knockback, knockbackDuration);
+            PlayerManager.instance.player.attackController.DealDamage(enemy, _damageMultiplier, knockback, knockbackDuration, true);
         Destroy(gameObject);
     }
 

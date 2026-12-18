@@ -13,6 +13,8 @@ public class GameData
     public SerializableDictionary<string, int> stashPos;
     
     public int forestStage;
+    public bool nightHunt;
+    public SwordArts swordArts;
     public SerializableDictionary<int, string> equipped;
 
     //public SerializableDictionary<string, float> volumeSetting;

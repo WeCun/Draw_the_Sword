@@ -18,36 +18,54 @@ public class ForestChapter : MonoBehaviour
 
     [SerializeField] private Encounter[] encounters;
     [SerializeField] private UI_Forest hud;
+    [SerializeField] private UI_SwordArts training;
+    [SerializeField] private NightHunt nightHunt;
     [SerializeField] private Transform entrance;
     [SerializeField] private float fallLimit;
     [SerializeField] private GameObject trophy;
     public int Stage { get; private set; }
     public bool Complete => Stage == encounters.Length;
+    public bool Night { get; private set; }
+    public bool Choosing => !Complete && _player.Arts.Lessons < Stage;
     private Player _player;
 
     /// <summary>恢复已点亮的灯，清除已通过的敌群，未完成区段重新挑战。</summary>
-    public void Restore(int stage)
+    public void Restore(int stage, bool night)
     {
         _player = PlayerManager.instance.player;
         // 已通关的存档从最后一盏营灯重战首领，保留已收集的装备。
         if (stage == encounters.Length) stage--;
         Stage = stage;
+        Night = night;
+        nightHunt.gameObject.SetActive(night);
         _player.transform.position = stage == 0 ? entrance.position : encounters[stage - 1].lantern.transform.position;
         for (int i = 0; i < encounters.Length; i++)
         {
             Encounter area = encounters[i];
             area.barrier.SetActive(i >= stage);
             area.lantern.color = i < stage ? Color.white : Color.gray;
-            foreach (var guard in area.guards) guard.gameObject.SetActive(i == stage);
+            foreach (var guard in area.guards)
+            {
+                // 只在读入新场景时加一次，敌人的 Start 会使用新上限初始化血量。
+                if (night)
+                {
+                    var stats = guard.GetComponent<EnemyStats>();
+                    stats.maxHealth.AddModifier(stats.GetMaxHealth() / 2);
+                }
+                guard.gameObject.SetActive(i == stage);
+            }
         }
-        hud.BeginArea(encounters[stage]);
+        hud.BeginArea(encounters[stage], night);
+        training.Refresh(_player.Arts, Choosing);
+        if (Choosing) Time.timeScale = 0;
     }
 
     private void Update()
     {
         if (Complete)
         {
-            if (Input.GetKeyDown(KeyCode.Return)) SceneManager.LoadScene("StartScene");
+            if (Input.GetKeyDown(KeyCode.N)) StartNextHunt();
+            else if (Input.GetKeyDown(KeyCode.Return)) SceneManager.LoadScene("StartScene");
             return;
         }
 
@@ -82,6 +100,7 @@ public class ForestChapter : MonoBehaviour
         }
 
         hud.Track(nearest, remaining, position.x);
+        if (Night) nightHunt.Tick(nearest, _player);
         if (remaining > 0) return;
         if (area.barrier.activeSelf)
         {
@@ -100,14 +119,39 @@ public class ForestChapter : MonoBehaviour
         SaveManager.instance.SaveGame();
         if (Complete)
         {
-            hud.ShowVictory();
+            hud.ShowVictory(Night);
             return;
         }
 
         Encounter area = encounters[Stage];
         foreach (var guard in area.guards) guard.gameObject.SetActive(true);
-        hud.BeginArea(area);
-        hud.Notify("LANTERN LIT    /    HP restored and progress saved");
+        hud.BeginArea(area, Night);
+        training.Refresh(_player.Arts, Choosing);
+        Time.timeScale = 0;
+    }
+
+    /// <summary>选择当前灯的升级并立刻存档。重复读档不会再发放同一盏灯的奖励。</summary>
+    public void Learn(int index)
+    {
+        if (!Choosing) return;
+        _player.Arts.Learn(index);
+        SaveManager.instance.SaveGame();
+        training.Refresh(_player.Arts, Choosing);
+        _player.Feedback.LightLantern();
+        if (Choosing) return;
+
+        Time.timeScale = 1;
+        hud.Notify("LANTERN LIT    /    HP restored and training saved");
+    }
+
+    private void StartNextHunt()
+    {
+        // 昼夜轮换保留物品，重置本轮修习，避免重复叠加。
+        Stage = 0;
+        Night = !Night;
+        _player.Arts = new SwordArts();
+        SaveManager.instance.SaveGame();
+        SceneManager.LoadScene("MainScene");
     }
 
     /// <summary>显示实际拾取的装备名和操作提示。</summary>

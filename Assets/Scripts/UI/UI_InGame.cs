@@ -12,6 +12,6 @@ public class UI_InGame : MonoBehaviour
     private void Update()
     {
         Player player = PlayerManager.instance.player;
-        dashImage.fillAmount = player.DashRemaining / player.dashCooldown;
+        dashImage.fillAmount = player.DashRemaining / player.DashCooldown;
     }
 }

@@ -13,16 +13,23 @@ public class UI_Forest : MonoBehaviour
     [SerializeField] private Image health;
     [SerializeField] private GameObject targetPanel;
     [SerializeField] private GameObject victory;
+    [SerializeField] private TextMeshProUGUI nextHunt;
+    [SerializeField] private TextMeshProUGUI victoryTitle;
     private int _count;
     private Enemy _target;
     private string _intent;
     private bool _left;
 
     /// <summary>切换到指定区段的教学和目标。</summary>
-    public void BeginArea(ForestChapter.Encounter area)
+    public void BeginArea(ForestChapter.Encounter area, bool night)
     {
+        // 读档补选或刚点灯时暂停了时间，不能等上一条通知自行消失。
+        CancelInvoke(nameof(ClearMessage));
+        ClearMessage();
+        objective.text = "";
+        targetPanel.SetActive(false);
         areaName.text = area.title;
-        hint.text = area.hint;
+        hint.text = night ? "NIGHT HUNT    /    Leave the red column or dash through the lightning.    /    Q   Thunder" : area.hint;
         _count = -1;
     }
 
@@ -63,8 +70,11 @@ public class UI_Forest : MonoBehaviour
     }
 
     /// <summary>显示完成界面，冻结世界直到返回标题。</summary>
-    public void ShowVictory()
+    public void ShowVictory(bool night)
     {
+        victoryTitle.text = night ? "The night recedes" : "The forest awakens";
+        nextHunt.text = night ? "[ N ]    Start a daylight run" : "[ N ]    Enter the Night Hunt";
+        gameObject.SetActive(false);
         victory.SetActive(true);
         Time.timeScale = 0;
     }
