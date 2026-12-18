@@ -64,7 +64,7 @@ public class UI_Forest : MonoBehaviour
     public void Notify(string text)
     {
         message.text = text;
-        messageBackdrop.sizeDelta = new Vector2(message.preferredWidth + 48, messageBackdrop.sizeDelta.y);
+        messageBackdrop.sizeDelta = new Vector2(message.preferredWidth * 1.2f + 80, messageBackdrop.sizeDelta.y);
         messageBackdrop.gameObject.SetActive(true);
         CancelInvoke(nameof(ClearMessage));
         Invoke(nameof(ClearMessage), 2.4f);

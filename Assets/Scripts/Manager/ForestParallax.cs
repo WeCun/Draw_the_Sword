@@ -10,9 +10,17 @@ public class ForestParallax : MonoBehaviour
 
     private void Start()
     {
-        if (!PlayerManager.instance.chapter.Night) return;
+        var chapter = PlayerManager.instance.chapter;
+        if (chapter.Emberfall)
+        {
+            gameObject.SetActive(false);
+            return;
+        }
+
+        if (!chapter.Night) return;
+        // 保留薄雾与树影各自的透明度，避免夜间树冠变成不透光的色块。
         foreach (var layer in GetComponentsInChildren<SpriteRenderer>())
-            layer.color = new Color(0.49f, 0.48f, 0.78f);
+            layer.color *= new Color(0.42f, 0.51f, 0.82f);
     }
 
     private void LateUpdate()

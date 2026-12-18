@@ -30,6 +30,6 @@ public class EmberSky : MonoBehaviour
         // 两端均限制在背景留白内，宽屏和窗口缩放时不会露出森林图层。
         float margin = (size.x * scale - width) * 0.44f;
         float progress = Mathf.InverseLerp(transform.parent.position.x, transform.parent.position.x + 105, cameraPosition.x);
-        transform.position = new Vector3(cameraPosition.x + Mathf.Lerp(margin, -margin, progress), cameraPosition.y - 0.72f, 0);
+        transform.position = new Vector3(cameraPosition.x + Mathf.Lerp(margin, -margin, progress), cameraPosition.y - 0.55f, 0);
     }
 }
